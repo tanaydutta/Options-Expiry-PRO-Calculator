@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPIRY PRO - Trading Calculator</title>
+
+<style>
+:root {
+  --bg:#0b0e19;
+  --panel:#171e30;
+  --card:#101727;
+  --border:#263149;
+  --text:#edf1ff;
+  --muted:#8994ad;
+  --blue:#8daaff;
+  --green:#39d6a0;
+  --red:#ff758e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+.container{max-width:1000px;margin:auto}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+.subtitle{font-size:11px;color:var(--muted);margin-top:5px}
+.saved{
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:7px 12px;
+  font-size:10px;
+  color:var(--green);
+}
+.panel{
+  background:var(--panel);
+  border:1px solid #202a40;
+  border-radius:13px;
+  padding:16px;
+  margin-bottom:13px;
+}
+h3{font-size:14px;margin:0 0 15px}
+h4{font-size:13px;margin:0 0 13px;color:var(--blue)}
+label{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+input,select{
+  width:100%;
+  padding:11px;
+  border-radius:7px;
+  border:1px solid var(--border);
+  background:#0d1423;
+  color:white;
+  outline:none;
+  font-size:13px;
+}
+input:focus{border-color:var(--blue)}
+.settings-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.presets{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.presets button{
+  background:#101727;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:6px;
+  padding:7px 12px;
+  cursor:pointer;
+}
+.presets button.active{
+  background:#29447d;
+  border-color:var(--blue);
+}
+.note{font-size:10px;color:var(--muted);margin-top:9px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.stat{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:13px;
+  min-width:0;
+}
+.stat small{color:var(--muted);font-size:10px}
+.stat strong{
+  display:block;
+  font-size:19px;
+  margin-top:7px;
+  overflow-wrap:anywhere;
+}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+.calculators{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.calc{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+}
+.field{margin-bottom:12px}
+.result{
+  background:#0b1221;
+  border:1px solid var(--border);
+  padding:12px;
+  border-radius:8px;
+  margin-top:12px;
+}
+.result-row{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:11px;
+  padding:6px 0;
+  color:var(--muted);
+}
+.result-row strong{color:white;text-align:right}
+.profit{
+  font-size:22px;
+  font-weight:bold;
+  margin-top:8px;
+}
+.btn{
+  width:100%;
+  padding:11px;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+  font-weight:bold;
+  margin-top:10px;
+  background:#3158a0;
+  color:white;
+}
+.btn.green-btn{background:#147d60}
+.btn.red-btn{background:#963e54}
+.btn.secondary{background:#27334a}
+.history{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+}
+.history th,.history td{
+  padding:11px 7px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  white-space:nowrap;
+}
+.history th{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.target-track{
+  height:8px;
+  background:#0c1424;
+  border-radius:10px;
+  margin-top:12px;
+  overflow:hidden;
+}
+.target-fill{
+  height:100%;
+  background:var(--green);
+  width:0%;
+}
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding:15px;
+}
+@media(max-width:650px){
+  body{padding:12px}
+  .settings-grid,.stats{grid-template-columns:repeat(2,1fr)}
+  .calculators{grid-template-columns:1fr}
+  .stat strong{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div>
+    <div class="logo">EXPIRY <span>PRO</span></div>
+    <div class="subtitle">Capital management / compounding simulator</div>
+  </div>
+  <div class="saved">● Saved on device</div>
+</header>
+
+<!-- STRATEGY SETTINGS -->
+<section class="panel">
+<h3>01 / Strategy settings</h3>
+
+<div class="settings-grid">
+  <div>
+    <label>Starting capital (₹)</label>
+    <input id="starting" type="number" value="1500000" min="0">
+  </div>
+  <div>
+    <label>Investment per trade (%)</label>
+    <input id="investment" type="number" value="30" min="0" max="100">
+  </div>
+  <div>
+    <label>Capital target (₹)</label>
+    <input id="target" type="number" value="10000000" min="0">
+  </div>
+</div>
+
+<div class="presets">
+  <button onclick="setPercent(10)">10%</button>
+  <button onclick="setPercent(20)">20%</button>
+  <button class="active" onclick="setPercent(30)">30%</button>
+  <button onclick="setPercent(40)">40%</button>
+  <button onclick="setPercent(50)">50%</button>
+</div>
+<div class="note">
+Change the investment percentage of starting capital to recalculate the next trade budget.
+</div>
+<button class="btn secondary" onclick="resetPortfolio()">Reset portfolio</button>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="panel">
+<h3>02 / Portfolio overview</h3>
+
+<div class="stats">
+  <div class="stat">
+    <small>Current capital</small>
+    <strong id="current">₹15,00,000.00</strong>
+  </div>
+  <div class="stat">
+    <small>Total profit / loss</small>
+    <strong id="totalPL" class="green">+₹0.00</strong>
+    <small id="return">0.00%</small>
+  </div>
+  <div class="stat">
+    <small>Next investment</small>
+    <strong id="next" class="blue">₹4,50,000.00</strong>
+  </div>
+  <div class="stat">
+    <small>Reserve capital</small>
+    <strong id="reserve">₹10,50,000.00</strong>
+  </div>
+  <div class="stat">
+    <small>Peak capital</small>
+    <strong id="peak">₹15,00,000.00</strong>
+  </div>
+  <div class="stat">
+    <small>Max drawdown</small>
+    <strong id="drawdown" class="red">0.00%</strong>
+  </div>
+</div>
+
+<div class="note">Capital target progress</div>
+<div class="target-track">
+  <div class="target-fill" id="progress"></div>
+</div>
+<div class="note" id="targetText">0% of target reached</div>
+</section>
+
+<!-- LOT CALCULATORS -->
+<section class="panel">
+<h3>03 / Lot calculator / Next trade budget</h3>
+<div class="note">Available for next trade: <strong class="blue" id="budget">₹4,50,000.00</strong></div>
+
+<div class="calculators" style="margin-top:12px">
+
+  <!-- NIFTY -->
+  <div class="calc">
+    <h4>NIFTY - Lot size 65</h4>
+
+    <div class="field">
+      <label>Lot size (per lot)</label>
+      <input id="nLot" type="number" value="65" min="1">
+    </div>
+
+    <div class="field">
+      <label>Option buying premium (₹ per unit)</label>
+      <input id="nBuy" type="number" value="100" min="0" step="0.05">
+    </div>
+
+    <div class="field">
+      <label>Option selling / exit premium (₹)</label>
+      <input id="nSell" type="number" value="120" min="0" step="0.05">
+    </div>
+
+    <div class="field">
+      <label>Number of lots (0 = automatic)</label>
+      <input id="nLots" type="number" value="0" min="0">
+    </div>
+
+    <div class="result">
+      <div class="result-row">
+        <span>Investment per lot</span>
+        <strong id="nPerLot">₹6,500.00</strong>
+      </div>
+      <div class="result-row">
+        <span>Available lots</span>
+        <strong id="nAvailable">69</strong>
+      </div>
+      <div class="result-row">
+        <span>Selected lots</span>
+        <strong id="nSelected">69</strong>
+      </div>
+      <div class="result-row">
+        <span>Total quantity</span>
+        <strong id="nQty">4,485</strong>
+      </div>
+      <div class="result-row">
+        <span>Investment used</span>
+        <strong id="nUsed">₹4,48,500.00</strong>
+      </div>
+      <div class="result-row">
+        <span>Profit / loss per lot</span>
+        <strong id="nPLLot">₹1,300.00</strong>
+      </div>
+      <div class="result-row">
+        <span>Total profit / loss</span>
+        <strong id="nPL">₹89,700.00</strong>
+      </div>
+      <div class="profit green" id="nProfit">+₹89,700.00</div>
+    </div>
+    <button class="btn green-btn" onclick="recordTrade('NIFTY')">
+      Record NIFTY trade
+    </button>
+  </div>
+
+  <!-- SENSEX -->
+  <div class="calc">
+    <h4>SENSEX - Lot size 20</h4>
+
+    <div class="field">
+      <label>Lot size (per lot)</label>
+      <input id="sLot" type="number" value="20" min="1">
+    </div>
+
+    <div class="field">
+      <label>Option buying premium (₹ per unit)</label>
+      <input id="sBuy" type="number" value="100" min="0" step="0.05">
+    </div>
+
+    <div class="field">
+      <label>Option selling / exit premium (₹)</label>
+      <input id="sSell" type="number" value="120" min="0" step="0.05">
+    </div>
+
+    <div class="field">
+      <label>Number of lots (0 = automatic)</label>
+      <input id="sLots" type="number" value="0" min="0">
+    </div>
+
+    <div class="result">
+      <div class="result-row">
+        <span>Investment per lot</span>
+        <strong id="sPerLot">₹2,000.00</strong>
+      </div>
+      <div class="result-row">
+        <span>Available lots</span>
+        <strong id="sAvailable">225</strong>
+      </div>
+      <div class="result-row">
+        <span>Selected lots</span>
+        <strong id="sSelected">225</strong>
+      </div>
+      <div class="result-row">
+        <span>Total quantity</span>
+        <strong id="sQty">4,500</strong>
+      </div>
+      <div class="result-row">
+        <span>Investment used</span>
+        <strong id="sUsed">₹4,50,000.00</strong>
+      </div>
+      <div class="result-row">
+        <span>Profit / loss per lot</span>
+        <strong id="sPLLot">₹400.00</strong>
+      </div>
+      <div class="result-row">
+        <span>Total profit / loss</span>
+        <strong id="sPL">₹90,000.00</strong>
+      </div>
+      <div class="profit green" id="sProfit">+₹90,000.00</div>
+    </div>
+    <button class="btn green-btn" onclick="recordTrade('SENSEX')">
+      Record SENSEX trade
+    </button>
+  </div>
+</div>
+
+<div class="note">
+  Calculations use premium difference × lot size × lots. Brokerage, taxes,
+  slippage and other charges are not included.
+</div>
+</section>
+
+<!-- TRADE HISTORY -->
+<section class="panel">
+<h3>04 / Trade history</h3>
+<div class="table-wrap">
+<table class="history">
+<thead>
+<tr>
+<th>#</th>
+<th>Instrument</th>
+<th>Lots</th>
+<th>Buy premium</th>
+<th>Exit premium</th>
+<th>Profit / loss</th>
+<th>Capital</th>
+</tr>
+</thead>
+<tbody id="history">
+<tr><td colspan="7">No trades recorded yet</td></tr>
+</tbody>
+</table>
+</div>
+<button class="btn red-btn" onclick="clearHistory()">Clear trade history</button>
+</section>
+
+<footer>
+EXPIRY PRO © 2026 | Capital & Risk Management Simulator
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const money = value => Number(value).toLocaleString("en-IN", {
+  style:"currency",
+  currency:"INR",
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+});
+
+const number = id => Math.max(0, Number($(id).value) || 0);
+
+let state = {
+  capital: 1500000,
+  peak: 1500000,
+  maxDrawdown: 0,
+  trades: []
+};
+
+function save(){
+  localStorage.setItem("expiryProData",JSON.stringify(state));
+}
+
+function load(){
+  try{
+    const data=JSON.parse(localStorage.getItem("expiryProData"));
+    if(data && Array.isArray(data.trades) &&
+       Number.isFinite(data.capital) &&
+       Number.isFinite(data.peak)){
+      state=data;
+    }
+  }catch(e){}
+}
+
+function setPercent(p){
+  $("investment").value=p;
+  document.querySelectorAll(".presets button").forEach(b=>{
+    b.classList.toggle("active",parseInt(b.textContent)===p);
+  });
+  updateAll();
+}
+
+function budget(){
+  return state.capital * Math.min(100,number("investment")) / 100;
+}
+
+function calculate(prefix){
+  const isN=prefix==="n";
+  const lot=number(prefix+"Lot");
+  const buy=number(prefix+"Buy");
+  const sell=number(prefix+"Sell");
+  const perLot=lot*buy;
+  const available=perLot>0?Math.floor(budget()/perLot):0;
+  const requested=number(prefix+"Lots");
+  const selected=requested===0?available:Math.min(available,Math.floor(requested));
+  const qty=selected*lot;
+  const used=qty*buy;
+  const plLot=(sell-buy)*lot;
+  const pl=plLot*selected;
+
+  $(prefix+"PerLot").textContent=money(perLot);
+  $(prefix+"Available").textContent=available.toLocaleString("en-IN");
+  $(prefix+"Selected").textContent=selected.toLocaleString("en-IN");
+  $(prefix+"Qty").textContent=qty.toLocaleString("en-IN");
+  $(prefix+"Used").textContent=money(used);
+  $(prefix+"PLLot").textContent=money(plLot);
+  $(prefix+"PL").textContent=money(pl);
+  $(prefix+"Profit").textContent=(pl>=0?"+":"")+money(pl);
+  $(prefix+"Profit").className="profit "+(pl>=0?"green":"red");
+
+  return {buy,sell,lot,selected,qty,used,pl};
+}
+
+function updateAll(){
+  const start=number("starting");
+  if(state.trades.length===0 && state.capital!==start){
+    // Preserve the live portfolio until reset, even if the setting is edited.
+  }
+
+  const b=budget();
+  const reserve=state.capital-b;
+  const pl=state.capital-start;
+  const ret=start>0?pl/start*100:0;
+  const dd=state.peak>0?(state.peak-state.capital)/state.peak*100:0;
+  const target=number("target");
+  const progress=target>0?Math.min(100,state.capital/target*100):0;
+
+  $("current").textContent=money(state.capital);
+  $("totalPL").textContent=(pl>=0?"+":"")+money(pl);
+  $("totalPL").className=pl>=0?"green":"red";
+  $("return").textContent=ret.toFixed(2)+"%";
+  $("next").textContent=money(b);
+  $("reserve").textContent=money(reserve);
+  $("peak").textContent=money(state.peak);
+  $("drawdown").textContent=dd.toFixed(2)+"%";
+  $("budget").textContent=money(b);
+  $("progress").style.width=progress+"%";
+  $("targetText").textContent=progress.toFixed(2)+"% of target reached";
+
+  calculate("n");
+  calculate("s");
+}
+
+function recordTrade(type){
+  const p=type==="NIFTY"?"n":"s";
+  const result=calculate(p);
+
+  if(result.selected<=0){
+    alert("Insufficient budget or invalid premium/lot size.");
+    return;
+  }
+
+  if(!confirm("Record "+type+" trade with P/L "+money(result.pl)+"?")){
+    return;
+  }
+
+  state.capital+=result.pl;
+  state.peak=Math.max(state.peak,state.capital);
+
+  const dd=state.peak>0?
+    (state.peak-state.capital)/state.peak*100:0;
+  state.maxDrawdown=Math.max(state.maxDrawdown,dd);
+
+  state.trades.unshift({
+    type,
+    lots:result.selected,
+    buy:result.buy,
+    sell:result.sell,
+    pl:result.pl,
+    capital:state.capital,
+    date:new Date().toLocaleString("en-IN")
+  });
+
+  save();
+  renderHistory();
+  updateAll();
+}
+
+function renderHistory(){
+  const body=$("history");
+
+  if(!state.trades.length){
+    body.innerHTML='<tr><td colspan="7">No trades recorded yet</td></tr>';
+    return;
+  }
+
+  body.innerHTML=state.trades.map((t,i)=>`
+    <tr>
+      <td>${state.trades.length-i}</td>
+      <td>${t.type}</td>
+      <td>${t.lots}</td>
+      <td>${money(t.buy)}</td>
+      <td>${money(t.sell)}</td>
+      <td class="${t.pl>=0?'green':'red'}">${money(t.pl)}</td>
+      <td>${money(t.capital)}</td>
+    </tr>
+  `).join("");
+}
+
+function resetPortfolio(){
+  if(!confirm("Reset capital and all trade history?"))return;
+  const start=number("starting");
+  state={
+    capital:start,
+    peak:start,
+    maxDrawdown:0,
+    trades:[]
+  };
+  save();
+  renderHistory();
+  updateAll();
+}
+
+function clearHistory(){
+  if(!confirm("Delete all recorded trades and reset portfolio?"))return;
+  resetPortfolio();
+}
+
+[
+  "starting","investment","target",
+  "nLot","nBuy","nSell","nLots",
+  "sLot","sBuy","sSell","sLots"
+].forEach(id=>{
+  $(id).addEventListener("input",updateAll);
+});
+
+load();
+if(!state.trades.length){
+  state.capital=number("starting");
+  state.peak=state.capital;
+}
+renderHistory();
+updateAll();
+</script>
+</body>
+</html>
