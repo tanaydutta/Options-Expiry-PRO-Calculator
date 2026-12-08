@@ -348,7 +348,11 @@ Change the investment percentage of starting capital to recalculate the next tra
 
     <div class="field">
       <label>Option buying premium (₹ per unit)</label>
-      <input id="nBuy" type="number" value="100" min="0" step="0.05">
+     <input id="nBuy" type="number" value="0" min="0" step="0.05">
+
+<input id="nSell" type="number" value="0" min="0" step="0.05">
+
+<input id="nLots" type="number" value="0" min="0">
     </div>
 
     <div class="field">
@@ -408,7 +412,11 @@ Change the investment percentage of starting capital to recalculate the next tra
 
     <div class="field">
       <label>Option buying premium (₹ per unit)</label>
-      <input id="sBuy" type="number" value="100" min="0" step="0.05">
+      <input id="sBuy" type="number" value="0" min="0" step="0.05">
+
+<input id="sSell" type="number" value="0" min="0" step="0.05">
+
+<input id="sLots" type="number" value="0" min="0">
     </div>
 
     <div class="field">
@@ -514,7 +522,27 @@ let state = {
 };
 
 function save(){
-  localStorage.setItem("expiryProData",JSON.stringify(state));
+  const settings = {
+    starting: $("starting").value,
+    investment: $("investment").value,
+    target: $("target").value,
+    nLot: $("nLot").value,
+    nBuy: $("nBuy").value,
+    nSell: $("nSell").value,
+    nLots: $("nLots").value,
+    sLot: $("sLot").value,
+    sBuy: $("sBuy").value,
+    sSell: $("sSell").value,
+    sLots: $("sLots").value
+  };
+
+  localStorage.setItem(
+    "expiryProData",
+    JSON.stringify({
+      ...state,
+      settings: settings
+    })
+  );
 }
 
 function load(){
@@ -677,7 +705,10 @@ function clearHistory(){
   "nLot","nBuy","nSell","nLots",
   "sLot","sBuy","sSell","sLots"
 ].forEach(id=>{
-  $(id).addEventListener("input",updateAll);
+  $(id).addEventListener("input",()=>{
+    save();
+    updateAll();
+  });
 });
 
 function exportReport(format){
@@ -787,11 +818,42 @@ function downloadReport(content,filename,mimeType){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-load();
-if(!state.trades.length){
-  state.capital=number("starting");
-  state.peak=state.capital;
+function load(){
+  try{
+    const data = JSON.parse(
+      localStorage.getItem("expiryProData")
+    );
+
+    if(data &&
+       Array.isArray(data.trades) &&
+       Number.isFinite(data.capital) &&
+       Number.isFinite(data.peak)){
+
+      state = {
+        capital: data.capital,
+        peak: data.peak,
+        maxDrawdown: data.maxDrawdown || 0,
+        trades: data.trades
+      };
+
+      if(data.settings){
+        Object.entries(data.settings).forEach(([id,value])=>{
+          if($(id) && value !== undefined){
+            $(id).value = value;
+          }
+        });
+      }
+    }
+  }catch(e){
+    console.error("Could not restore saved settings",e);
+  }
 }
+if(!state.trades.length){
+  state.capital = number("starting");
+  state.peak = state.capital;
+}
+
+save();
 renderHistory();
 updateAll();
 </script>
