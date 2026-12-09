@@ -562,10 +562,12 @@ function save(){
   }
 }
 
+
 function load(){
   try{
     const raw = localStorage.getItem("expiryProData");
 
+    // FIRST VISIT: Apply the required defaults.
     if(!raw){
       Object.entries(DEFAULTS).forEach(([id,value])=>{
         $(id).value = value;
@@ -589,7 +591,8 @@ function load(){
 
     state = {
       capital:data.capital,
-      peak:Number.isFinite(data.peak) ? data.peak : data.capital,
+      peak:Number.isFinite(data.peak)
+        ? data.peak : data.capital,
       maxDrawdown:Number.isFinite(data.maxDrawdown)
         ? data.maxDrawdown : 0,
       trades:data.trades
@@ -597,17 +600,17 @@ function load(){
 
     if(data.settings && typeof data.settings === "object"){
       INPUT_IDS.forEach(id=>{
-        if(data.settings[id] !== undefined && $(id)){
+        if(data.settings[id] !== undefined){
           $(id).value = data.settings[id];
         }
       });
     }
 
   }catch(e){
-    console.error("Could not restore saved portfolio:",e);
-    alert("Saved data could not be read. Your browser storage may be damaged.");
+    console.error("Portfolio loading error:",e);
   }
 }
+
 
 function setPercent(p){
   $("investment").value = p;
