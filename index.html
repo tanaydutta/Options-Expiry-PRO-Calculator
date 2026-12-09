@@ -999,10 +999,49 @@ function downloadReport(content,filename,mimeType){
 // INITIALIZE WEBSITE
 // ======================================
 
-load();
-renderHistory();
-updateAll();
-save();
+
+// ======================================
+// EXPIRY PRO - INITIALIZATION FIX
+// ======================================
+
+(function initializeExpiryPro(){
+
+  const savedData = localStorage.getItem("expiryProData");
+
+  if(!savedData){
+
+    // First-time visitor defaults
+    $("starting").value = 50000;
+    $("investment").value = 50;
+    $("target").value = 100000;
+
+    $("nLot").value = 65;
+    $("nBuy").value = 0;
+    $("nSell").value = 0;
+    $("nLots").value = 0;
+
+    $("sLot").value = 20;
+    $("sBuy").value = 0;
+    $("sSell").value = 0;
+    $("sLots").value = 0;
+
+    state = {
+      capital:50000,
+      peak:50000,
+      maxDrawdown:0,
+      trades:[]
+    };
+
+  } else {
+    load();
+  }
+
+  renderHistory();
+  updateAll();
+  save();
+
+})();
+
 
 </script>
 </body>
